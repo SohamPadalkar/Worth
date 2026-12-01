@@ -6,6 +6,9 @@ import '../../core/theme/app_typography.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../shared/widgets/glass_container.dart';
 import '../accounts/account_providers.dart';
+import '../../core/analytics/analytics_providers.dart';
+import 'widgets/spending_velocity_card.dart';
+import 'widgets/category_breakdown_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -17,6 +20,7 @@ class DashboardScreen extends ConsumerWidget {
     final totalBalance = ref.watch(totalBalanceProvider);
     final availableBalance = ref.watch(availableBalanceProvider);
     final accounts = ref.watch(accountsProvider);
+    final analytics = ref.watch(monthlyAnalyticsProvider);
 
     return Stack(
       children: [
@@ -87,6 +91,30 @@ class DashboardScreen extends ConsumerWidget {
                       loading: () => const CircularProgressIndicator(),
                       error: (_, _) => const Text('Balance unavailable'),
                     ),
+
+                    const SizedBox(height: 24),
+
+                    analytics.when(
+                      data: (data) => Column(
+                        children: [
+                          SpendingVelocityCard(analytics: data),
+
+                          const SizedBox(height: 20),
+
+                          CategoryBreakdownCard(analytics: data),
+                        ],
+                      ),
+                      loading: () => const Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                      error: (_, _) => const Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text('Unable to calculate spending analytics.'),
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
 
                     const SizedBox(height: 8),
 
