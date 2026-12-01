@@ -4,9 +4,7 @@ import '../features/dashboard/dashboard_screen.dart';
 import '../features/transactions/activity_screen.dart';
 import '../features/accounts/wallet_screen.dart';
 import '../features/budgets/plan_screen.dart';
-import '../shared/widgets/placeholder_screen.dart';
-
-import 'package:material_ui/material_ui.dart';
+import '../features/insights/insights_screen.dart';
 
 import 'app_shell.dart';
 
@@ -63,11 +61,7 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/insights',
-              builder: (context, state) => const PlaceholderScreen(
-                title: 'Insights',
-                description: 'Understand your money habits.',
-                icon: Icons.insights_rounded,
-              ),
+              builder: (context, state) => const InsightsScreen(),
             ),
           ],
         ),

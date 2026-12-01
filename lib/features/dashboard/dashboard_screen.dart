@@ -16,7 +16,7 @@ import 'widgets/spending_velocity_card.dart';
 import 'widgets/category_breakdown_card.dart';
 import 'widgets/monthly_comparison_card.dart';
 import 'widgets/recent_transactions_card.dart';
-import 'widgets/insight_card.dart';
+import '../insights/dashboard_insight_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -378,7 +378,7 @@ class DashboardScreen extends ConsumerWidget {
                     const SizedBox(height: 20),
 
                     // Personalized financial observations.
-                    InsightCard(analytics: data),
+                    const DashboardInsightCard(),
 
                     const SizedBox(height: 20),
 
