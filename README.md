@@ -14,6 +14,7 @@ A thoughtful, local-first personal finance companion designed to help you unders
 ![License](https://img.shields.io/badge/License-MIT-A8E6CF?style=flat-square)
 ![Version](https://img.shields.io/badge/Version-0.1.0--alpha-A8E6CF?style=flat-square)
 ![Tests](https://img.shields.io/badge/Tests-53%20passed-brightgreen?style=flat-square)
+[![Worth CI](https://github.com/SohamPadalkar/Worth/actions/workflows/ci.yml/badge.svg)](https://github.com/SohamPadalkar/Worth/actions/workflows/ci.yml)
 
 [Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Roadmap](#roadmap)
 
