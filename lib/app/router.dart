@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/accounts/wallet_screen.dart';
 import '../shared/widgets/placeholder_screen.dart';
+import '../features/transactions/activity_screen.dart';
 import 'app_shell.dart';
 
 final appRouter = GoRouter(
@@ -26,11 +27,7 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/activity',
-              builder: (context, state) => const PlaceholderScreen(
-                title: 'Activity',
-                description: 'Every transaction, all in one place.',
-                icon: Icons.swap_horiz_rounded,
-              ),
+              builder: (context, state) => const ActivityScreen(),
             ),
           ],
         ),

@@ -10,8 +10,6 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
