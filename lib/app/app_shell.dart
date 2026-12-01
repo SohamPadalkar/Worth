@@ -3,43 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/omnibox/omnibox.dart';
 import '../shared/widgets/glass_navigation.dart';
+import '../features/transactions/add_transaction_sheet.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
-  void _openQuickAdd(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-      ),
-      builder: (context) {
-        return const SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(24, 12, 24, 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Quick add',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-                ),
-                SizedBox(height: 12),
-                Text('Transaction entry is coming next.'),
-                SizedBox(height: 24),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
+  
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +22,31 @@ class AppShell extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Omnibox(onTap: () => _openQuickAdd(context)),
+            Omnibox(
+              onTap: () async {
+                final saved = await showModalBottomSheet<bool>(
+                  context: context,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(32),
+                    ),
+                  ),
+                  builder: (_) => const AddTransactionSheet(),
+                );
+
+                if (saved == true && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Transaction saved'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+            ),
+
             const SizedBox(height: 10),
             GlassNavigation(
               selectedIndex: navigationShell.currentIndex,
