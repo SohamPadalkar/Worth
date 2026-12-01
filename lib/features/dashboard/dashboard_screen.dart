@@ -1,14 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/analytics/analytics_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../shared/widgets/glass_container.dart';
 import '../accounts/account_providers.dart';
-import '../../core/analytics/analytics_providers.dart';
+
 import 'widgets/spending_velocity_card.dart';
 import 'widgets/category_breakdown_card.dart';
+import 'widgets/monthly_comparison_card.dart';
+import 'widgets/recent_transactions_card.dart';
+import 'widgets/insight_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -17,63 +21,123 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
 
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    final accent = dark ? AppColors.mint : AppColors.forest;
+
     final totalBalance = ref.watch(totalBalanceProvider);
     final availableBalance = ref.watch(availableBalanceProvider);
     final accounts = ref.watch(accountsProvider);
     final analytics = ref.watch(monthlyAnalyticsProvider);
 
+    final accountCount = accounts.asData?.value.length;
+
     return Stack(
       children: [
+        // Ambient background glow.
         Positioned(
-          top: 80,
-          right: -80,
-          child: Container(
-            width: 320,
-            height: 320,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  colors.primary.withValues(alpha: 0.14),
-                  Colors.transparent,
-                ],
+          top: -160,
+          right: -120,
+          child: IgnorePointer(
+            child: Container(
+              width: 400,
+              height: 400,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    accent.withValues(alpha: dark ? 0.10 : 0.07),
+                    accent.withValues(alpha: 0),
+                  ],
+                ),
               ),
             ),
           ),
         ),
+
         SafeArea(
           bottom: false,
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
             children: [
-              Text(
-                'worth.',
-                style: AppTypography.heading.copyWith(color: colors.primary),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Make it count.',
-                style: AppTypography.caption.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 32),
+              // Worth branding.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'worth.',
+                          style: AppTypography.heading.copyWith(
+                            fontSize: 34,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -2,
+                          ),
+                        ),
 
-              // Live balance card
+                        const SizedBox(height: 4),
+
+                        Text(
+                          'Make it count.',
+                          style: AppTypography.caption.copyWith(
+                            color: colors.onSurfaceVariant,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: accent.withValues(alpha: 0.15)),
+                    ),
+                    child: Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: accent,
+                      size: 21,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 28),
+
+              // Total balance hero.
               GlassContainer(
-                tint: const Color(0xFF142820),
-                glowColor: AppColors.mint,
-                radius: 28,
+                radius: 32,
+                glowColor: accent,
+                padding: const EdgeInsets.all(24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'TOTAL BALANCE',
-                      style: AppTypography.label.copyWith(
-                        color: colors.primary,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'TOTAL BALANCE',
+                            style: AppTypography.label.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+
+                        Icon(
+                          Icons.account_balance_wallet_outlined,
+                          size: 20,
+                          color: accent,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
+
+                    const SizedBox(height: 18),
 
                     totalBalance.when(
                       data: (balance) => FittedBox(
@@ -82,76 +146,122 @@ class DashboardScreen extends ConsumerWidget {
                         child: Text(
                           CurrencyFormatter.format(balance),
                           style: AppTypography.balance.copyWith(
-                            color: balance < 0
-                                ? AppColors.expense
-                                : colors.primary,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
-                      loading: () => const CircularProgressIndicator(),
-                      error: (_, _) => const Text('Balance unavailable'),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    analytics.when(
-                      data: (data) => Column(
-                        children: [
-                          SpendingVelocityCard(analytics: data),
-
-                          const SizedBox(height: 20),
-
-                          CategoryBreakdownCard(analytics: data),
-                        ],
-                      ),
                       loading: () => const Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Center(child: CircularProgressIndicator()),
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
                       ),
-                      error: (_, _) => const Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text('Unable to calculate spending analytics.'),
+                      error: (_, _) => Text(
+                        'Unavailable',
+                        style: AppTypography.title.copyWith(
+                          color: colors.error,
+                        ),
                       ),
                     ),
 
-                    const SizedBox(height: 24),
-
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
 
                     Text(
-                      accounts.when(
-                        data: (items) => 'Across ${items.length} accounts',
-                        loading: () => 'Loading your wallet...',
-                        error: (_, _) => 'Unable to load your wallet',
-                      ),
-                      style: AppTypography.body.copyWith(
+                      accountCount == null
+                          ? 'Loading accounts...'
+                          : accountCount == 0
+                          ? 'Add an account to get started'
+                          : 'Across $accountCount '
+                                '${accountCount == 1 ? "account" : "accounts"}',
+                      style: AppTypography.caption.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
 
-                    const SizedBox(height: 20),
-                    const Divider(),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 24),
+
+                    Divider(color: colors.onSurface.withValues(alpha: 0.08)),
+
+                    const SizedBox(height: 18),
 
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: _balanceItem(
-                            context,
-                            'Liquid balance',
-                            availableBalance.when(
-                              data: CurrencyFormatter.format,
-                              loading: () => 'Loading...',
-                              error: (_, _) => 'Unavailable',
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Liquid balance',
+                                style: AppTypography.caption.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              availableBalance.when(
+                                data: (balance) => FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    CurrencyFormatter.format(balance),
+                                    style: AppTypography.title.copyWith(
+                                      color: accent,
+                                    ),
+                                  ),
+                                ),
+                                loading: () => const Text(
+                                  '...',
+                                  style: AppTypography.title,
+                                ),
+                                error: (_, _) => const Text(
+                                  'Unavailable',
+                                  style: AppTypography.caption,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 12),
+
+                        Container(
+                          width: 1,
+                          height: 44,
+                          margin: const EdgeInsets.symmetric(horizontal: 16),
+                          color: colors.onSurface.withValues(alpha: 0.08),
+                        ),
+
                         Expanded(
-                          child: _balanceItem(
-                            context,
-                            'Safe to spend',
-                            'Not set',
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Safe to spend',
+                                style: AppTypography.caption.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              Text(
+                                'Not set',
+                                style: AppTypography.title.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+
+                              const SizedBox(height: 4),
+
+                              Text(
+                                'Set a budget',
+                                style: AppTypography.caption.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -160,44 +270,94 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
 
+              const SizedBox(height: 24),
+
+              // Reactive dashboard analytics.
+              analytics.when(
+                data: (data) => Column(
+                  children: [
+                    // Expenses, Income and Compare.
+                    SpendingVelocityCard(analytics: data),
+
+                    const SizedBox(height: 20),
+
+                    // Personalized financial observations.
+                    InsightCard(analytics: data),
+
+                    const SizedBox(height: 20),
+
+                    // Category spending breakdown.
+                    CategoryBreakdownCard(analytics: data),
+
+                    const SizedBox(height: 20),
+
+                    // Month-to-date spending comparison.
+                    MonthlyComparisonCard(analytics: data),
+                  ],
+                ),
+
+                loading: () => const Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+
+                error: (_, _) => GlassContainer(
+                  radius: 24,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        color: colors.error,
+                        size: 32,
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      const Text(
+                        'Unable to calculate spending analytics.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.body,
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      TextButton(
+                        onPressed: () {
+                          ref.invalidate(monthlyAnalyticsProvider);
+                        },
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 20),
 
-              // Honest onboarding insight
-              GlassContainer(
-                radius: 20,
-                child: Row(
+              // Recent activity loads independently.
+              const RecentTransactionsCard(),
+
+              const SizedBox(height: 32),
+
+              // Dashboard footer.
+              Center(
+                child: Column(
                   children: [
-                    const Icon(
-                      Icons.auto_awesome_rounded,
-                      color: AppColors.lavender,
+                    Text(
+                      'worth.',
+                      style: AppTypography.title.copyWith(
+                        color: colors.onSurface.withValues(alpha: 0.18),
+                        letterSpacing: -1,
+                      ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'A little insight',
-                            style: AppTypography.subtitle,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            accounts.when(
-                              data: (items) => items.isEmpty
-                                  ? 'Add your first account '
-                                        'to get started.'
-                                  : 'Your wallet is ready. '
-                                        'Start recording expenses '
-                                        'to understand your '
-                                        'spending habits.',
-                              loading: () => 'Loading your wallet...',
-                              error: (_, _) => 'Your wallet is unavailable.',
-                            ),
-                            style: AppTypography.body.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+
+                    const SizedBox(height: 6),
+
+                    Text(
+                      'Every rupee tells a story.',
+                      style: AppTypography.caption.copyWith(
+                        color: colors.onSurfaceVariant.withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -206,22 +366,6 @@ class DashboardScreen extends ConsumerWidget {
             ],
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _balanceItem(BuildContext context, String label, String amount) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const SizedBox(height: 6),
-        Text(amount, style: AppTypography.amount),
       ],
     );
   }

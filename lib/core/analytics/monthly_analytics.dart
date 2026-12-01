@@ -51,6 +51,7 @@ class MonthlyAnalytics {
     required this.elapsedDays,
     required this.dailySpending,
     required this.categorySpending,
+    required this.previousMonthToDateExpensePaise,
   });
 
   final DateTime month;
@@ -58,6 +59,7 @@ class MonthlyAnalytics {
   final int incomePaise;
   final int expensePaise;
   final int previousMonthExpensePaise;
+  final int previousMonthToDateExpensePaise;
 
   final int transactionCount;
   final int incomeTransactionCount;
@@ -68,6 +70,17 @@ class MonthlyAnalytics {
 
   final List<DailySpending> dailySpending;
   final List<CategorySpending> categorySpending;
+
+  int get spendingDifferencePaise =>
+      expensePaise - previousMonthToDateExpensePaise;
+
+  double? get spendingChangePercentage {
+    if (previousMonthToDateExpensePaise == 0) {
+      return null;
+    }
+
+    return (spendingDifferencePaise / previousMonthToDateExpensePaise) * 100;
+  }
 
   int get netCashFlowPaise => incomePaise - expensePaise;
 

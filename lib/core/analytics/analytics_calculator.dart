@@ -24,7 +24,9 @@ class AnalyticsCalculator {
 
     int incomePaise = 0;
     int expensePaise = 0;
+
     int previousMonthExpensePaise = 0;
+    int previousMonthToDateExpensePaise = 0;
 
     int transactionCount = 0;
     int incomeTransactionCount = 0;
@@ -47,28 +49,33 @@ class AnalyticsCalculator {
       // Ignore future transactions.
       if (date.isAfter(localNow)) continue;
 
-      // Transfers are not income or expenses.
+      // Transfers do not count as income or expenses.
       if (transaction.type == TransactionType.transfer) {
         continue;
       }
 
-      // Previous month expenses.
+      // Previous month analytics.
       if (!date.isBefore(previousMonthStart) && date.isBefore(monthStart)) {
         if (transaction.type == TransactionType.expense) {
           previousMonthExpensePaise += transaction.amountPaise;
+
+          // Compare equivalent calendar periods.
+          if (date.day <= elapsedDays) {
+            previousMonthToDateExpensePaise += transaction.amountPaise;
+          }
         }
 
         continue;
       }
 
-      // Ignore transactions outside this month.
+      // Ignore transactions outside the current month.
       if (date.isBefore(monthStart) || !date.isBefore(nextMonthStart)) {
         continue;
       }
 
       transactionCount++;
 
-      // Income.
+      // Income analytics.
       if (transaction.type == TransactionType.income) {
         incomePaise += transaction.amountPaise;
         incomeTransactionCount++;
@@ -78,7 +85,7 @@ class AnalyticsCalculator {
         continue;
       }
 
-      // Expenses.
+      // Expense analytics.
       expensePaise += transaction.amountPaise;
       expenseTransactionCount++;
 
@@ -99,7 +106,7 @@ class AnalyticsCalculator {
       );
     }
 
-    // Cumulative income and expenses.
+    // Daily cumulative cash flow.
     final dailySpending = <DailySpending>[];
 
     int cumulativeExpense = 0;
@@ -144,6 +151,7 @@ class AnalyticsCalculator {
       );
     }
 
+    // Highest spending category first.
     categorySpending.sort((a, b) => b.amountPaise.compareTo(a.amountPaise));
 
     return MonthlyAnalytics(
@@ -151,6 +159,7 @@ class AnalyticsCalculator {
       incomePaise: incomePaise,
       expensePaise: expensePaise,
       previousMonthExpensePaise: previousMonthExpensePaise,
+      previousMonthToDateExpensePaise: previousMonthToDateExpensePaise,
       transactionCount: transactionCount,
       incomeTransactionCount: incomeTransactionCount,
       expenseTransactionCount: expenseTransactionCount,
