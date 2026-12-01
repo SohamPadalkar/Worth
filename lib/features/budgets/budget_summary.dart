@@ -28,6 +28,7 @@ class BudgetPlan {
     required this.categoryBudgets,
     required this.liquidBalancePaise,
     required this.daysRemaining,
+    this.reservedSavingsPaise = 0,
   });
 
   final BudgetSummary? monthlyBudget;
@@ -35,15 +36,21 @@ class BudgetPlan {
   final List<BudgetSummary> categoryBudgets;
 
   final int liquidBalancePaise;
-
   final int daysRemaining;
+  final int reservedSavingsPaise;
+
+  int get unreservedBalancePaise => liquidBalancePaise - reservedSavingsPaise;
+
+  bool get hasSavingsShortfall => unreservedBalancePaise < 0;
+
+  int get savingsShortfallPaise => math.max(0, -unreservedBalancePaise);
 
   int? get spendablePaise {
     final budget = monthlyBudget;
 
     if (budget == null) return null;
 
-    return math.max(0, math.min(budget.remainingPaise, liquidBalancePaise));
+    return math.max(0, math.min(budget.remainingPaise, unreservedBalancePaise));
   }
 
   int? get safeToSpendTodayPaise {

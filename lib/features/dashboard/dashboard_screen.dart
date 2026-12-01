@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/analytics/analytics_providers.dart';
@@ -6,11 +7,10 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../shared/widgets/glass_container.dart';
+
 import '../accounts/account_providers.dart';
-
-import 'package:go_router/go_router.dart';
-
 import '../budgets/budget_plan_provider.dart';
+import '../budgets/budget_pace_provider.dart';
 
 import 'widgets/spending_velocity_card.dart';
 import 'widgets/category_breakdown_card.dart';
@@ -29,18 +29,29 @@ class DashboardScreen extends ConsumerWidget {
 
     final accent = dark ? AppColors.mint : AppColors.forest;
 
+    // Reactive account data.
     final totalBalance = ref.watch(totalBalanceProvider);
+
     final availableBalance = ref.watch(availableBalanceProvider);
+
     final accounts = ref.watch(accountsProvider);
+
+    // Reactive analytics.
     final analytics = ref.watch(monthlyAnalyticsProvider);
 
+    // Reactive financial planning.
     final budgetPlan = ref.watch(budgetPlanProvider);
+
+    final budgetPace = ref.watch(budgetPaceProvider);
 
     final accountCount = accounts.asData?.value.length;
 
     return Stack(
       children: [
-        // Ambient background glow.
+        // --------------------------------------------------
+        // AMBIENT BACKGROUND GLOW
+        // --------------------------------------------------
+
         Positioned(
           top: -160,
           right: -120,
@@ -61,6 +72,9 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ),
 
+        // --------------------------------------------------
+        // MAIN DASHBOARD
+        // --------------------------------------------------
         SafeArea(
           bottom: false,
           child: ListView(
@@ -97,18 +111,28 @@ class DashboardScreen extends ConsumerWidget {
                     ),
                   ),
 
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.08),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: accent.withValues(alpha: 0.15)),
-                    ),
-                    child: Icon(
-                      Icons.account_balance_wallet_outlined,
-                      color: accent,
-                      size: 21,
+                  // Wallet shortcut.
+                  Semantics(
+                    button: true,
+                    label: 'Open wallet',
+                    child: GestureDetector(
+                      onTap: () => context.go('/wallet'),
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.08),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.15),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.account_balance_wallet_outlined,
+                          color: accent,
+                          size: 21,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -116,7 +140,9 @@ class DashboardScreen extends ConsumerWidget {
 
               const SizedBox(height: 28),
 
-              // Total balance hero.
+              // --------------------------------------------------
+              // TOTAL BALANCE HERO
+              // --------------------------------------------------
               GlassContainer(
                 radius: 32,
                 glowColor: accent,
@@ -145,6 +171,7 @@ class DashboardScreen extends ConsumerWidget {
 
                     const SizedBox(height: 18),
 
+                    // Actual total account balance.
                     totalBalance.when(
                       data: (balance) => FittedBox(
                         fit: BoxFit.scaleDown,
@@ -156,6 +183,7 @@ class DashboardScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
+
                       loading: () => const Padding(
                         padding: EdgeInsets.symmetric(vertical: 12),
                         child: SizedBox(
@@ -164,6 +192,7 @@ class DashboardScreen extends ConsumerWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       ),
+
                       error: (_, _) => Text(
                         'Unavailable',
                         style: AppTypography.title.copyWith(
@@ -175,7 +204,9 @@ class DashboardScreen extends ConsumerWidget {
                     const SizedBox(height: 10),
 
                     Text(
-                      accountCount == null
+                      accounts.hasError
+                          ? 'Unable to load accounts'
+                          : accountCount == null
                           ? 'Loading accounts...'
                           : accountCount == 0
                           ? 'Add an account to get started'
@@ -192,9 +223,13 @@ class DashboardScreen extends ConsumerWidget {
 
                     const SizedBox(height: 18),
 
+                    // --------------------------------------------------
+                    // LIQUID BALANCE & SAFE-TO-SPEND
+                    // --------------------------------------------------
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Liquid balance.
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,14 +250,18 @@ class DashboardScreen extends ConsumerWidget {
                                   child: Text(
                                     CurrencyFormatter.format(balance),
                                     style: AppTypography.title.copyWith(
-                                      color: accent,
+                                      color: balance < 0
+                                          ? AppColors.expense
+                                          : accent,
                                     ),
                                   ),
                                 ),
+
                                 loading: () => const Text(
                                   '...',
                                   style: AppTypography.title,
                                 ),
+
                                 error: (_, _) => const Text(
                                   'Unavailable',
                                   style: AppTypography.caption,
@@ -232,73 +271,87 @@ class DashboardScreen extends ConsumerWidget {
                           ),
                         ),
 
+                        // Vertical divider.
                         Container(
                           width: 1,
-                          height: 44,
+                          height: 52,
                           margin: const EdgeInsets.symmetric(horizontal: 16),
                           color: colors.onSurface.withValues(alpha: 0.08),
                         ),
 
+                        // Reactive daily safe-to-spend.
                         Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => context.go('/plan'),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Safe to spend',
-                                  style: AppTypography.caption.copyWith(
-                                    color: colors.onSurfaceVariant,
+                          child: Semantics(
+                            button: true,
+                            label: 'Open financial plan',
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => context.go('/plan'),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Safe to spend',
+                                    style: AppTypography.caption.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                    ),
                                   ),
-                                ),
 
-                                const SizedBox(height: 8),
+                                  const SizedBox(height: 8),
 
-                                budgetPlan.when(
-                                  data: (plan) {
-                                    final amount = plan.safeToSpendTodayPaise;
+                                  budgetPlan.when(
+                                    data: (plan) {
+                                      final amount = plan.safeToSpendTodayPaise;
 
-                                    return FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        amount == null
-                                            ? 'Not set'
-                                            : CurrencyFormatter.format(amount),
-                                        style: AppTypography.title.copyWith(
-                                          color: amount == null
-                                              ? colors.onSurfaceVariant
-                                              : amount == 0
-                                              ? AppColors.expense
-                                              : accent,
+                                      return FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          amount == null
+                                              ? 'Not set'
+                                              : CurrencyFormatter.format(
+                                                  amount,
+                                                ),
+                                          style: AppTypography.title.copyWith(
+                                            color: amount == null
+                                                ? colors.onSurfaceVariant
+                                                : amount == 0
+                                                ? AppColors.expense
+                                                : accent,
+                                          ),
                                         ),
+                                      );
+                                    },
+
+                                    loading: () => const Text(
+                                      '...',
+                                      style: AppTypography.title,
+                                    ),
+
+                                    error: (_, _) => const Text(
+                                      'Unavailable',
+                                      style: AppTypography.caption,
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 4),
+
+                                  budgetPlan.when(
+                                    data: (plan) => Text(
+                                      plan.monthlyBudget == null
+                                          ? 'Set a budget'
+                                          : 'Daily estimate',
+                                      style: AppTypography.caption.copyWith(
+                                        color: colors.onSurfaceVariant,
                                       ),
-                                    );
-                                  },
+                                    ),
 
-                                  loading: () => const Text(
-                                    '...',
-                                    style: AppTypography.title,
+                                    loading: () => const SizedBox.shrink(),
+
+                                    error: (_, _) => const SizedBox.shrink(),
                                   ),
-
-                                  error: (_, _) => const Text(
-                                    'Unavailable',
-                                    style: AppTypography.caption,
-                                  ),
-                                ),
-
-                                const SizedBox(height: 4),
-
-                                Text(
-                                  budgetPlan.asData?.value.monthlyBudget == null
-                                      ? 'Set a budget'
-                                      : 'Daily estimate',
-                                  style: AppTypography.caption.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -310,12 +363,17 @@ class DashboardScreen extends ConsumerWidget {
 
               const SizedBox(height: 24),
 
-              // Reactive dashboard analytics.
+              // --------------------------------------------------
+              // REACTIVE FINANCIAL ANALYTICS
+              // --------------------------------------------------
               analytics.when(
                 data: (data) => Column(
                   children: [
-                    // Expenses, Income and Compare.
-                    SpendingVelocityCard(analytics: data),
+                    // Cash flow and budget pace.
+                    SpendingVelocityCard(
+                      analytics: data,
+                      budgetPace: budgetPace.asData?.value,
+                    ),
 
                     const SizedBox(height: 20),
 
@@ -329,7 +387,7 @@ class DashboardScreen extends ConsumerWidget {
 
                     const SizedBox(height: 20),
 
-                    // Month-to-date spending comparison.
+                    // Month-to-date comparison.
                     MonthlyComparisonCard(analytics: data),
                   ],
                 ),
@@ -373,12 +431,16 @@ class DashboardScreen extends ConsumerWidget {
 
               const SizedBox(height: 20),
 
-              // Recent activity loads independently.
+              // --------------------------------------------------
+              // RECENT TRANSACTIONS
+              // --------------------------------------------------
               const RecentTransactionsCard(),
 
               const SizedBox(height: 32),
 
-              // Dashboard footer.
+              // --------------------------------------------------
+              // DASHBOARD FOOTER
+              // --------------------------------------------------
               Center(
                 child: Column(
                   children: [
