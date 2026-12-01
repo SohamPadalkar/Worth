@@ -42,6 +42,10 @@ Exported files are not encrypted by Worth. Users are responsible for storing and
 
 When users share files with third-party applications or cloud storage providers, those services' respective privacy policies apply.
 
+Worth explicitly disables Android's automatic application backup through its manifest configuration. However, device-to-device data migration behavior may vary depending on the Android version and device manufacturer.
+
+Users are encouraged to maintain their own verified backups using Worth's built-in export functionality.
+
 ## Data Retention and Deletion
 
 Financial records remain on the device until deleted or replaced by the user, or removed through application data deletion.
