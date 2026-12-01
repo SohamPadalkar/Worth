@@ -9,7 +9,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('worth.'), findsOneWidget);
-    expect(find.text('SAFE TO SPEND TODAY'), findsOneWidget);
-    expect(find.text('\u20B9243.00'), findsOneWidget);
+    expect(find.text('TOTAL BALANCE'), findsOneWidget);
   });
 }

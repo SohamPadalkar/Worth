@@ -1,16 +1,22 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../shared/widgets/glass_container.dart';
+import '../accounts/account_providers.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
+
+    final totalBalance = ref.watch(totalBalanceProvider);
+    final availableBalance = ref.watch(availableBalanceProvider);
+    final accounts = ref.watch(accountsProvider);
 
     return Stack(
       children: [
@@ -49,7 +55,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 32),
 
-              // Safe-to-spend hero card
+              // Live balance card
               GlassContainer(
                 tint: const Color(0xFF142820),
                 glowColor: AppColors.mint,
@@ -58,40 +64,67 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'SAFE TO SPEND TODAY',
+                      'TOTAL BALANCE',
                       style: AppTypography.label.copyWith(
                         color: colors.primary,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Text(
-                      CurrencyFormatter.format(24300),
-                      style: AppTypography.balance.copyWith(
-                        color: colors.primary,
+
+                    totalBalance.when(
+                      data: (balance) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          CurrencyFormatter.format(balance),
+                          style: AppTypography.balance.copyWith(
+                            color: balance < 0
+                                ? AppColors.expense
+                                : colors.primary,
+                          ),
+                        ),
                       ),
+                      loading: () => const CircularProgressIndicator(),
+                      error: (_, _) => const Text('Balance unavailable'),
                     ),
+
                     const SizedBox(height: 8),
+
                     Text(
-                      "You're comfortably within your budget.",
+                      accounts.when(
+                        data: (items) => 'Across ${items.length} accounts',
+                        loading: () => 'Loading your wallet...',
+                        error: (_, _) => 'Unable to load your wallet',
+                      ),
                       style: AppTypography.body.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
+
                     const SizedBox(height: 20),
                     const Divider(),
                     const SizedBox(height: 12),
+
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _balanceItem(
-                          context,
-                          'Available balance',
-                          CurrencyFormatter.wholeRupees(842000),
+                        Expanded(
+                          child: _balanceItem(
+                            context,
+                            'Liquid balance',
+                            availableBalance.when(
+                              data: CurrencyFormatter.format,
+                              loading: () => 'Loading...',
+                              error: (_, _) => 'Unavailable',
+                            ),
+                          ),
                         ),
-                        _balanceItem(
-                          context,
-                          'Reserved',
-                          CurrencyFormatter.wholeRupees(113000),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _balanceItem(
+                            context,
+                            'Safe to spend',
+                            'Not set',
+                          ),
                         ),
                       ],
                     ),
@@ -101,7 +134,7 @@ class DashboardScreen extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              // Insight card
+              // Honest onboarding insight
               GlassContainer(
                 radius: 20,
                 child: Row(
@@ -121,18 +154,23 @@ class DashboardScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Your transport spending is down '
-                            '18% compared to last week.',
+                            accounts.when(
+                              data: (items) => items.isEmpty
+                                  ? 'Add your first account '
+                                        'to get started.'
+                                  : 'Your wallet is ready. '
+                                        'Start recording expenses '
+                                        'to understand your '
+                                        'spending habits.',
+                              loading: () => 'Loading your wallet...',
+                              error: (_, _) => 'Your wallet is unavailable.',
+                            ),
                             style: AppTypography.body.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: colors.onSurfaceVariant,
                     ),
                   ],
                 ),
