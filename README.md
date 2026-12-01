@@ -12,6 +12,7 @@ A thoughtful, local-first personal finance companion designed to help you unders
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-A8E6CF?style=flat-square)
+[![Download APK](https://img.shields.io/badge/Download-Android_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/SohamPadalkar/Worth/releases/tag/v0.1.0-alpha)
 ![Version](https://img.shields.io/badge/Version-0.1.0--alpha-A8E6CF?style=flat-square)
 ![Tests](https://img.shields.io/badge/Tests-53%20passed-brightgreen?style=flat-square)
 [![Worth CI](https://github.com/SohamPadalkar/Worth/actions/workflows/ci.yml/badge.svg)](https://github.com/SohamPadalkar/Worth/actions/workflows/ci.yml)
@@ -51,6 +52,34 @@ Just you and your money.
   <img src="docs/insights.png" width="30%" alt="Financial insights" />
   <img src="docs/settings.png" width="30%" alt="Settings" />
 </div>
+
+## Download Worth
+
+Worth is currently available for Android as an early alpha release.
+
+| Platform | Availability |
+|---|---|
+| Android | Available — v0.1.0-alpha |
+| iOS | Planned |
+| Windows | Planned |
+
+**[Download Worth for Android](https://github.com/SohamPadalkar/Worth/releases/tag/v0.1.0-alpha)**
+
+### Installation
+
+1. Visit the release page.
+2. Download the APK from the Assets section.
+3. Open the downloaded APK on your Android device.
+4. Allow installation from the relevant source if prompted.
+5. Launch Worth and start tracking your finances.
+
+No account registration, subscription or API key is required.
+
+> **Alpha notice:** Worth is currently in early testing. Bugs and unexpected behavior may occur. Maintain regular backups of your financial records.
+
+Found a bug or have a suggestion? [Open an issue](https://github.com/SohamPadalkar/Worth/issues).
+
+[View all releases](https://github.com/SohamPadalkar/Worth/releases)
 
 ## Features
 
