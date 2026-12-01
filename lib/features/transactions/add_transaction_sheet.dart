@@ -13,11 +13,15 @@ import '../accounts/add_account_sheet.dart';
 import '../../core/database/app_database.dart';
 import 'transaction_providers.dart';
 import 'transaction_style.dart';
+import '../omnibox/transaction_draft.dart';
+import '../omnibox/account_matcher.dart';
 
 class AddTransactionSheet extends ConsumerStatefulWidget {
-  const AddTransactionSheet({super.key, this.transaction});
+  const AddTransactionSheet({super.key, this.transaction, this.draft})
+    : assert(transaction == null || draft == null);
 
   final Transaction? transaction;
+  final TransactionDraft? draft;
 
   @override
   ConsumerState<AddTransactionSheet> createState() =>
@@ -64,6 +68,39 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
 
     _titleController.text = transaction.title;
     _noteController.text = transaction.note ?? '';
+
+    final draft = widget.draft;
+
+    if (draft != null) {
+      _type = draft.type;
+
+      _titleController.text = draft.title;
+
+      if (draft.amountPaise != null) {
+        _amountController.text = (draft.amountPaise! / 100).toStringAsFixed(2);
+      }
+
+      _occurredAt = draft.occurredAt;
+
+      _categoryId = draft.suggestedCategoryId;
+
+      final summaries = ref.read(accountsProvider).asData?.value;
+
+      final accounts =
+          summaries?.map((summary) => summary.account).toList() ?? <Account>[];
+
+      final source = AccountMatcher.match(draft.accountHint, accounts);
+
+      final destination = draft.isTransfer
+          ? AccountMatcher.match(draft.destinationAccountHint, accounts)
+          : null;
+
+      _accountId = source?.id;
+
+      _destinationAccountId = destination?.id == source?.id
+          ? null
+          : destination?.id;
+    }
   }
 
   @override

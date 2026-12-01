@@ -4,11 +4,46 @@ import 'package:material_ui/material_ui.dart';
 import '../features/omnibox/omnibox.dart';
 import '../shared/widgets/glass_navigation.dart';
 import '../features/transactions/add_transaction_sheet.dart';
+import '../features/omnibox/smart_capture_sheet.dart';
+import '../features/omnibox/transaction_draft.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
+
+  Future<void> _openSmartCapture(BuildContext context) async {
+    final draft = await showModalBottomSheet<TransactionDraft>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      builder: (_) => const SmartCaptureSheet(),
+    );
+
+    if (draft == null || !context.mounted) {
+      return;
+    }
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      builder: (_) => AddTransactionSheet(
+        draft: draft.originalText.trim().isEmpty ? null : draft,
+      ),
+    );
+
+    if (saved == true && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Transaction recorded.')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,30 +55,7 @@ class AppShell extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Omnibox(
-              onTap: () async {
-                final saved = await showModalBottomSheet<bool>(
-                  context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(32),
-                    ),
-                  ),
-                  builder: (_) => const AddTransactionSheet(),
-                );
-
-                if (saved == true && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Transaction saved'),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
-              },
-            ),
+            Omnibox(onTap: () => _openSmartCapture(context)),
 
             const SizedBox(height: 10),
             GlassNavigation(
