@@ -52,37 +52,42 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
     super.initState();
 
     final transaction = widget.transaction;
-
-    if (transaction == null) return;
-
-    _type = transaction.type;
-    _accountId = transaction.accountId;
-    _destinationAccountId = transaction.destinationAccountId;
-    _categoryId = transaction.categoryId;
-    _occurredAt = transaction.occurredAt.toLocal();
-
-    final rupees = transaction.amountPaise ~/ 100;
-    final paise = transaction.amountPaise % 100;
-
-    _amountController.text = '$rupees.${paise.toString().padLeft(2, '0')}';
-
-    _titleController.text = transaction.title;
-    _noteController.text = transaction.note ?? '';
-
     final draft = widget.draft;
 
+    // CASE 1: Editing an existing transaction.
+    if (transaction != null) {
+      _type = transaction.type;
+      _accountId = transaction.accountId;
+      _destinationAccountId = transaction.destinationAccountId;
+      _categoryId = transaction.categoryId;
+      _occurredAt = transaction.occurredAt.toLocal();
+
+      final rupees = transaction.amountPaise ~/ 100;
+      final paise = transaction.amountPaise % 100;
+
+      _amountController.text = '$rupees.${paise.toString().padLeft(2, '0')}';
+
+      _titleController.text = transaction.title;
+      _noteController.text = transaction.note ?? '';
+
+      return;
+    }
+
+    // CASE 2: Creating from Smart Omnibox.
     if (draft != null) {
       _type = draft.type;
-
       _titleController.text = draft.title;
-
-      if (draft.amountPaise != null) {
-        _amountController.text = (draft.amountPaise! / 100).toStringAsFixed(2);
-      }
-
       _occurredAt = draft.occurredAt;
-
       _categoryId = draft.suggestedCategoryId;
+
+      final amount = draft.amountPaise;
+
+      if (amount != null && amount > 0) {
+        final rupees = amount ~/ 100;
+        final paise = amount % 100;
+
+        _amountController.text = '$rupees.${paise.toString().padLeft(2, '0')}';
+      }
 
       final summaries = ref.read(accountsProvider).asData?.value;
 
@@ -100,7 +105,12 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
       _destinationAccountId = destination?.id == source?.id
           ? null
           : destination?.id;
+
+      return;
     }
+
+    // CASE 3: Manual entry.
+    // Keep the default empty form.
   }
 
   @override
