@@ -12,6 +12,8 @@ import '../accounts/account_providers.dart';
 import '../budgets/budget_plan_provider.dart';
 import '../budgets/budget_pace_provider.dart';
 
+import '../settings/settings_screen.dart';
+
 import 'widgets/spending_velocity_card.dart';
 import 'widgets/category_breakdown_card.dart';
 import 'widgets/monthly_comparison_card.dart';
@@ -112,28 +114,16 @@ class DashboardScreen extends ConsumerWidget {
                   ),
 
                   // Wallet shortcut.
-                  Semantics(
-                    button: true,
-                    label: 'Open wallet',
-                    child: GestureDetector(
-                      onTap: () => context.go('/wallet'),
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.08),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: accent.withValues(alpha: 0.15),
-                          ),
+                  IconButton(
+                    tooltip: 'Settings',
+                    icon: const Icon(Icons.settings_outlined),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SettingsScreen(),
                         ),
-                        child: Icon(
-                          Icons.account_balance_wallet_outlined,
-                          color: accent,
-                          size: 21,
-                        ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ],
               ),
