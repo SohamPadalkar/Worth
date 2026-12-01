@@ -6,6 +6,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/widgets/glass_container.dart';
 
+import 'backup_screen.dart';
+
 import 'app_info_provider.dart';
 import 'theme_selector.dart';
 
@@ -193,8 +195,15 @@ class SettingsScreen extends ConsumerWidget {
                         context,
                         icon: Icons.backup_outlined,
                         title: 'Backup & restore',
-                        subtitle: 'Coming soon',
+                        subtitle: 'Export and recover your financial data',
                         accent: accent,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const BackupScreen(),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
