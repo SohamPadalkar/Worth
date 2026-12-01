@@ -7,6 +7,7 @@ import '../../core/database/app_database.dart';
 import '../../core/database/tables.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/currency_formatter.dart';
+import 'add_transaction_sheet.dart';
 import 'transaction_providers.dart';
 import 'transaction_style.dart';
 
@@ -32,9 +33,34 @@ class TransactionDetailsSheet extends ConsumerStatefulWidget {
 class _TransactionDetailsSheetState
     extends ConsumerState<TransactionDetailsSheet> {
   bool _deleting = false;
+  bool _editing = false;
+
+  Future<void> _edit() async {
+    if (_editing || _deleting) return;
+
+    setState(() => _editing = true);
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+      builder: (_) => AddTransactionSheet(transaction: widget.transaction),
+    );
+
+    if (!mounted) return;
+
+    setState(() => _editing = false);
+
+    if (saved == true) {
+      Navigator.of(context).pop();
+    }
+  }
 
   Future<void> _delete() async {
-    if (_deleting) return;
+    if (_deleting || _editing) return;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -100,6 +126,7 @@ class _TransactionDetailsSheetState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Transaction icon
             Center(
               child: Container(
                 width: 64,
@@ -111,8 +138,10 @@ class _TransactionDetailsSheetState
                 child: Icon(transaction.type.iconData, size: 32, color: accent),
               ),
             ),
+
             const SizedBox(height: 16),
 
+            // Transaction amount
             Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -125,6 +154,7 @@ class _TransactionDetailsSheetState
 
             const SizedBox(height: 8),
 
+            // Transaction title
             Center(
               child: Text(
                 transaction.title,
@@ -136,6 +166,7 @@ class _TransactionDetailsSheetState
             const SizedBox(height: 28),
             const Divider(),
 
+            // Transaction information
             _detail('Type', transaction.type.label),
 
             _detail(
@@ -160,11 +191,25 @@ class _TransactionDetailsSheetState
             const Divider(),
             const SizedBox(height: 24),
 
+            // Edit transaction
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: FilledButton.icon(
+                onPressed: _deleting || _editing ? null : _edit,
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit transaction'),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Delete transaction
             SizedBox(
               width: double.infinity,
               height: 54,
               child: OutlinedButton.icon(
-                onPressed: _deleting ? null : _delete,
+                onPressed: _deleting || _editing ? null : _delete,
                 icon: const Icon(Icons.delete_outline),
                 label: Text(_deleting ? 'Deleting...' : 'Delete transaction'),
                 style: OutlinedButton.styleFrom(

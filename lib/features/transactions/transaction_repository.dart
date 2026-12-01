@@ -35,6 +35,7 @@ class TransactionRepository {
     String? categoryId,
     String? destinationAccountId,
     String? note,
+    String? transactionId,
   }) async {
     final cleanTitle = title.trim();
 
@@ -95,23 +96,48 @@ class TransactionRepository {
 
       final cleanNote = note?.trim();
 
-      await _db
-          .into(_db.transactions)
-          .insert(
-            TransactionsCompanion.insert(
-              id: _uuid.v4(),
-              accountId: accountId,
-              categoryId: Value(categoryId),
-              destinationAccountId: Value(destinationAccountId),
-              amountPaise: amountPaise,
-              type: type,
-              title: cleanTitle,
-              occurredAt: occurredAt,
-              note: Value(
-                cleanNote == null || cleanNote.isEmpty ? null : cleanNote,
+      if (transactionId == null) {
+        await _db
+            .into(_db.transactions)
+            .insert(
+              TransactionsCompanion.insert(
+                id: _uuid.v4(),
+                accountId: accountId,
+                categoryId: Value(categoryId),
+                destinationAccountId: Value(destinationAccountId),
+                amountPaise: amountPaise,
+                type: type,
+                title: cleanTitle,
+                occurredAt: occurredAt,
+                note: Value(
+                  cleanNote == null || cleanNote.isEmpty ? null : cleanNote,
+                ),
               ),
-            ),
-          );
+            );
+      } else {
+        final updated =
+            await (_db.update(
+              _db.transactions,
+            )..where((t) => t.id.equals(transactionId))).write(
+              TransactionsCompanion(
+                accountId: Value(accountId),
+                categoryId: Value(categoryId),
+                destinationAccountId: Value(destinationAccountId),
+                amountPaise: Value(amountPaise),
+                type: Value(type),
+                title: Value(cleanTitle),
+                occurredAt: Value(occurredAt),
+                updatedAt: Value(DateTime.now()),
+                note: Value(
+                  cleanNote == null || cleanNote.isEmpty ? null : cleanNote,
+                ),
+              ),
+            );
+
+        if (updated == 0) {
+          throw ArgumentError('Transaction not found');
+        }
+      }
     });
   }
 

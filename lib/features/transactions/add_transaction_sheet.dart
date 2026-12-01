@@ -10,11 +10,14 @@ import '../accounts/account_providers.dart';
 import '../accounts/account_style.dart';
 import '../accounts/account_summary.dart';
 import '../accounts/add_account_sheet.dart';
+import '../../core/database/app_database.dart';
 import 'transaction_providers.dart';
 import 'transaction_style.dart';
 
 class AddTransactionSheet extends ConsumerStatefulWidget {
-  const AddTransactionSheet({super.key});
+  const AddTransactionSheet({super.key, this.transaction});
+
+  final Transaction? transaction;
 
   @override
   ConsumerState<AddTransactionSheet> createState() =>
@@ -37,6 +40,31 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
   DateTime _occurredAt = DateTime.now();
 
   bool _saving = false;
+
+  bool get _isEditing => widget.transaction != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final transaction = widget.transaction;
+
+    if (transaction == null) return;
+
+    _type = transaction.type;
+    _accountId = transaction.accountId;
+    _destinationAccountId = transaction.destinationAccountId;
+    _categoryId = transaction.categoryId;
+    _occurredAt = transaction.occurredAt.toLocal();
+
+    final rupees = transaction.amountPaise ~/ 100;
+    final paise = transaction.amountPaise % 100;
+
+    _amountController.text = '$rupees.${paise.toString().padLeft(2, '0')}';
+
+    _titleController.text = transaction.title;
+    _noteController.text = transaction.note ?? '';
+  }
 
   @override
   void dispose() {
@@ -128,6 +156,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                 ? _destinationAccountId
                 : null,
             note: _noteController.text,
+            transactionId: widget.transaction?.id,
           );
 
       if (!mounted) return;
@@ -166,7 +195,10 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Quick add', style: AppTypography.heading),
+              Text(
+                _isEditing ? 'Edit transaction' : 'Quick add',
+                style: AppTypography.heading,
+              ),
               const SizedBox(height: 6),
               Text(
                 'Make every rupee count.',
@@ -431,7 +463,11 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                       width: 22,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text('Save ${_type.label.toLowerCase()}'),
+                  : Text(
+                      _isEditing
+                          ? 'Save changes'
+                          : 'Save ${_type.label.toLowerCase()}',
+                    ),
             ),
           ),
         ],
