@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/dashboard/dashboard_screen.dart';
+import '../features/accounts/wallet_screen.dart';
 import '../shared/widgets/placeholder_screen.dart';
 import 'app_shell.dart';
 
@@ -37,11 +38,7 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/wallet',
-              builder: (context, state) => const PlaceholderScreen(
-                title: 'Wallet',
-                description: 'Know where your money lives.',
-                icon: Icons.account_balance_wallet_outlined,
-              ),
+              builder: (context, state) => const WalletScreen(),
             ),
           ],
         ),
