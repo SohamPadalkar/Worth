@@ -8,6 +8,10 @@ import '../../core/utils/currency_formatter.dart';
 import '../../shared/widgets/glass_container.dart';
 import '../accounts/account_providers.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../budgets/budget_plan_provider.dart';
+
 import 'widgets/spending_velocity_card.dart';
 import 'widgets/category_breakdown_card.dart';
 import 'widgets/monthly_comparison_card.dart';
@@ -29,6 +33,8 @@ class DashboardScreen extends ConsumerWidget {
     final availableBalance = ref.watch(availableBalanceProvider);
     final accounts = ref.watch(accountsProvider);
     final analytics = ref.watch(monthlyAnalyticsProvider);
+
+    final budgetPlan = ref.watch(budgetPlanProvider);
 
     final accountCount = accounts.asData?.value.length;
 
@@ -234,34 +240,66 @@ class DashboardScreen extends ConsumerWidget {
                         ),
 
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Safe to spend',
-                                style: AppTypography.caption.copyWith(
-                                  color: colors.onSurfaceVariant,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => context.go('/plan'),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Safe to spend',
+                                  style: AppTypography.caption.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
                                 ),
-                              ),
 
-                              const SizedBox(height: 8),
+                                const SizedBox(height: 8),
 
-                              Text(
-                                'Not set',
-                                style: AppTypography.title.copyWith(
-                                  color: colors.onSurfaceVariant,
+                                budgetPlan.when(
+                                  data: (plan) {
+                                    final amount = plan.safeToSpendTodayPaise;
+
+                                    return FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        amount == null
+                                            ? 'Not set'
+                                            : CurrencyFormatter.format(amount),
+                                        style: AppTypography.title.copyWith(
+                                          color: amount == null
+                                              ? colors.onSurfaceVariant
+                                              : amount == 0
+                                              ? AppColors.expense
+                                              : accent,
+                                        ),
+                                      ),
+                                    );
+                                  },
+
+                                  loading: () => const Text(
+                                    '...',
+                                    style: AppTypography.title,
+                                  ),
+
+                                  error: (_, _) => const Text(
+                                    'Unavailable',
+                                    style: AppTypography.caption,
+                                  ),
                                 ),
-                              ),
 
-                              const SizedBox(height: 4),
+                                const SizedBox(height: 4),
 
-                              Text(
-                                'Set a budget',
-                                style: AppTypography.caption.copyWith(
-                                  color: colors.onSurfaceVariant,
+                                Text(
+                                  budgetPlan.asData?.value.monthlyBudget == null
+                                      ? 'Set a budget'
+                                      : 'Daily estimate',
+                                  style: AppTypography.caption.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ],

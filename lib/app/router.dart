@@ -1,10 +1,13 @@
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../features/dashboard/dashboard_screen.dart';
-import '../features/accounts/wallet_screen.dart';
-import '../shared/widgets/placeholder_screen.dart';
 import '../features/transactions/activity_screen.dart';
+import '../features/accounts/wallet_screen.dart';
+import '../features/budgets/plan_screen.dart';
+import '../shared/widgets/placeholder_screen.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import 'app_shell.dart';
 
 final appRouter = GoRouter(
@@ -15,6 +18,7 @@ final appRouter = GoRouter(
         return AppShell(navigationShell: navigationShell);
       },
       branches: [
+        // Home
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -23,6 +27,8 @@ final appRouter = GoRouter(
             ),
           ],
         ),
+
+        // Activity
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -31,6 +37,8 @@ final appRouter = GoRouter(
             ),
           ],
         ),
+
+        // Wallet
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -39,18 +47,18 @@ final appRouter = GoRouter(
             ),
           ],
         ),
+
+        // Plan
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: '/plan',
-              builder: (context, state) => const PlaceholderScreen(
-                title: 'Plan',
-                description: 'Give every rupee a purpose.',
-                icon: Icons.pie_chart_outline_rounded,
-              ),
+              builder: (context, state) => const PlanScreen(),
             ),
           ],
         ),
+
+        // Insights
         StatefulShellBranch(
           routes: [
             GoRoute(

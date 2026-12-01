@@ -48,10 +48,12 @@ class Categories extends Table {
 class Transactions extends Table {
   TextColumn get id => text()();
 
+  @ReferenceName('outgoingTransactions')
   TextColumn get accountId => text().references(Accounts, #id)();
 
   TextColumn get categoryId => text().nullable().references(Categories, #id)();
 
+  @ReferenceName('incomingTransfers')
   TextColumn get destinationAccountId =>
       text().nullable().references(Accounts, #id)();
 
@@ -65,6 +67,28 @@ class Transactions extends Table {
   TextColumn get note => text().nullable()();
 
   DateTimeColumn get occurredAt => dateTime()();
+
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class Budgets extends Table {
+  TextColumn get id => text()();
+
+  // Null represents the overall monthly budget.
+  TextColumn get categoryId => text().nullable().references(Categories, #id)();
+
+  IntColumn get amountPaise =>
+      integer().customConstraint('NOT NULL CHECK (amount_paise > 0)')();
+
+  IntColumn get year => integer()();
+
+  IntColumn get month =>
+      integer().customConstraint('NOT NULL CHECK (month BETWEEN 1 AND 12)')();
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
