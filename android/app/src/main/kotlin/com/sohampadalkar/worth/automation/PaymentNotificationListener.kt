@@ -102,9 +102,16 @@ class PaymentNotificationListener :
                 occurredAt = sbn.postTime
             ) ?: return
 
-        // Temporary debug-only verification.
-        // Never log raw text, amounts, merchant names,
-        // account details or transaction references.
+       
+        val notificationIdentity =
+            "${sbn.key}|$body"
+
+        val saved = PendingPaymentStore.save(
+            context = this,
+            candidate = candidate,
+            notificationIdentity = notificationIdentity
+        )
+
         val isDebuggable =
             (applicationInfo.flags and
                 ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -112,12 +119,14 @@ class PaymentNotificationListener :
         if (isDebuggable) {
             Log.d(
                 TAG,
-                "Financial notification candidate detected"
+                if (saved) {
+                    "Payment candidate saved to inbox"
+                } else {
+                    "Payment candidate not saved"
+                }
             )
         }
 
-        // Persistent transaction inbox will be
-        // implemented in the next milestone.
     }
 
 

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../models/detected_payment.dart';
+
 class NotificationBridge {
   static const _channel = MethodChannel('com.sohampadalkar.worth/automation');
 
@@ -37,6 +39,33 @@ class NotificationBridge {
 
     return await _channel.invokeMethod<bool>('setDetectionEnabled', {
           'enabled': enabled,
+        }) ??
+        false;
+  }
+
+  Future<List<DetectedPayment>> getPendingPayments() async {
+    if (!isSupported) return [];
+
+    final result = await _channel.invokeListMethod<dynamic>(
+      'getPendingPayments',
+    );
+
+    if (result == null) return [];
+
+    return result
+        .map((item) {
+          return DetectedPayment.fromMap(
+            Map<String, dynamic>.from(item as Map),
+          );
+        })
+        .toList(growable: false);
+  }
+
+  Future<bool> removePendingPayment(String id) async {
+    if (!isSupported) return false;
+
+    return await _channel.invokeMethod<bool>('removePendingPayment', {
+          'id': id,
         }) ??
         false;
   }

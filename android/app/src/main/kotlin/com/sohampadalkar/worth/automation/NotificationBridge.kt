@@ -96,7 +96,55 @@ class NotificationBridge(
                     }
                 }
 
-                else -> result.notImplemented()
+                
+
+
+                "getPendingPayments" -> {
+
+                    try {
+                        result.success(
+                            PendingPaymentStore.getPending(context)
+                        )
+                    } catch (_: Exception) {
+                        result.error(
+                            "INBOX_READ_ERROR",
+                            "Unable to read detected payments",
+                            null
+                        )
+                    }
+                }
+
+                "removePendingPayment" -> {
+
+                    val id = call.argument<String>("id")
+
+                    if (id.isNullOrBlank()) {
+
+                        result.error(
+                            "INVALID_ARGUMENT",
+                            "Payment ID is required",
+                            null
+                        )
+
+                    } else {
+
+                        try {
+                            result.success(
+                                PendingPaymentStore.remove(
+                                    context,
+                                    id
+                                )
+                            )
+                        } catch (_: Exception) {
+                            result.error(
+                                "INBOX_REMOVE_ERROR",
+                                "Unable to remove detected payment",
+                                null
+                            )
+                        }
+                    }
+                }
+
             }
         }
     }
