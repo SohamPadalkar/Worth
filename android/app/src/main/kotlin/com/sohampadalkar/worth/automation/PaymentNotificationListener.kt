@@ -1,26 +1,28 @@
+
 package com.sohampadalkar.worth.automation
 
+import android.app.Notification
+import android.content.Context
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import android.content.Context
+import android.util.Log
 import java.util.concurrent.atomic.AtomicBoolean
+import android.content.pm.ApplicationInfo
 
-class PaymentNotificationListener : NotificationListenerService() {
+class PaymentNotificationListener :
+    NotificationListenerService() {
 
     companion object {
+
         val isConnected = AtomicBoolean(false)
 
-        private val supportedPackages = setOf(
-            "com.google.android.apps.nbu.paisa.user",
-            "com.phonepe.app",
-            "net.one97.paytm",
-            "in.org.npci.upiapp",
-            "com.dreamplug.androidapp",
-            "in.amazon.mShop.android.shopping"
-        )
+        private const val PREFS_NAME =
+            "worth_automation"
 
-        private const val PREFS_NAME = "worth_automation"
-        private const val ENABLED_KEY = "detection_enabled"
+        private const val ENABLED_KEY =
+            "universal_detection_enabled_v1"
+
+        private const val TAG = "WorthAutomation"
 
         fun isDetectionEnabled(context: Context): Boolean {
             return context.getSharedPreferences(
@@ -64,11 +66,117 @@ class PaymentNotificationListener : NotificationListenerService() {
 
         if (!isDetectionEnabled(this)) return
 
-        if (sbn.packageName !in supportedPackages) return
+        // Ignore Worth's own notifications.
+        if (sbn.packageName == packageName) return
 
-        // Payment extraction will be implemented
-        // in the next milestone.
-        //
-        // Do not log or persist raw notification content.
+        val notification = sbn.notification
+
+        // Ignore grouped notification summaries.
+        if (
+            notification.flags and
+            Notification.FLAG_GROUP_SUMMARY != 0
+        ) return
+
+        // Ignore ongoing service notifications.
+        if (
+            notification.flags and
+            Notification.FLAG_ONGOING_EVENT != 0
+        ) return
+
+        val extras = notification.extras
+
+        val title = extras
+            .getCharSequence(Notification.EXTRA_TITLE)
+            ?.toString()
+            .orEmpty()
+
+        val body = extractNotificationBody(notification)
+
+        if (title.isBlank() && body.isBlank()) return
+
+        val candidate =
+            PaymentNotificationClassifier.classify(
+                packageName = sbn.packageName,
+                title = title,
+                body = body,
+                occurredAt = sbn.postTime
+            ) ?: return
+
+        // Temporary debug-only verification.
+        // Never log raw text, amounts, merchant names,
+        // account details or transaction references.
+        val isDebuggable =
+            (applicationInfo.flags and
+                ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+        if (isDebuggable) {
+            Log.d(
+                TAG,
+                "Financial notification candidate detected"
+            )
+        }
+
+        // Persistent transaction inbox will be
+        // implemented in the next milestone.
     }
+
+
+    @Suppress("DEPRECATION")
+    private fun extractNotificationBody(
+        notification: Notification
+    ): String {
+
+        val extras = notification.extras
+
+        // 1. Extract messages from MessagingStyle.
+        // Used by Google Messages and other messaging apps.
+        val messageBundles = extras.getParcelableArray(
+            Notification.EXTRA_MESSAGES
+        )
+
+        if (!messageBundles.isNullOrEmpty()) {
+
+            val latestMessage = messageBundles
+                .filterIsInstance<android.os.Bundle>()
+                .maxByOrNull { it.getLong("time", 0L) }
+                ?.getCharSequence("text")
+                ?.toString()
+                ?.trim()
+
+            if (!latestMessage.isNullOrBlank()) {
+                return latestMessage
+            }
+        }
+
+        // 2. Extract expanded notification text.
+        val bigText = extras
+            .getCharSequence(Notification.EXTRA_BIG_TEXT)
+            ?.toString()
+            ?.trim()
+
+        if (!bigText.isNullOrBlank()) {
+            return bigText
+        }
+
+        // 3. Extract standard notification text.
+        val normalText = extras
+            .getCharSequence(Notification.EXTRA_TEXT)
+            ?.toString()
+            ?.trim()
+
+        if (!normalText.isNullOrBlank()) {
+            return normalText
+        }
+
+        // 4. Fallback for multiline notifications.
+        return extras
+            .getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
+            ?.lastOrNull()
+            ?.toString()
+            .orEmpty()
+    }
+
+
+    
+
 }

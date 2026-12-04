@@ -55,6 +55,37 @@ class _AutomationSettingsScreenState
       return;
     }
 
+    if (enabled) {
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Enable universal detection?'),
+          content: const Text(
+            'Worth will inspect incoming notification text '
+            'from applications on your device to identify '
+            'possible financial transactions.\n\n'
+            'Processing happens entirely on your device. '
+            'Unrelated notifications are discarded and raw '
+            'notification text is not retained or uploaded.\n\n'
+            'Detected payments will require your review '
+            'before being added to your financial records.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Enable detection'),
+            ),
+          ],
+        ),
+      );
+
+      if (accepted != true || !mounted) return;
+    }
+
     await ref.read(automationProvider.notifier).setEnabled(enabled);
   }
 
@@ -333,6 +364,9 @@ class _AutomationSettingsScreenState
       'BHIM',
       'CRED',
       'Amazon Pay',
+      'Banking applications',
+      'Other payment applications',
+      'Slice',
     ];
 
     return GlassContainer(
@@ -342,7 +376,7 @@ class _AutomationSettingsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Planned initial compatibility',
+            'Universal detection — example applications',
             style: AppTypography.caption.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -407,9 +441,10 @@ class _AutomationSettingsScreenState
                 Text(
                   'Android notification access allows Worth '
                   'to receive notifications from other apps. '
-                  'Worth filters for eligible payment apps '
-                  'on your device.\n\n'
-                  'No notification content is uploaded. '
+                  'Worth uses on-device rules to identify '
+                  'possible financial transactions across applications.\n\n'
+                  'Unrelated notifications are discarded. '
+                  'No raw notification content is retained or uploaded. '
                   'You can disable detection or revoke '
                   'notification access at any time.',
                   style: AppTypography.caption.copyWith(
