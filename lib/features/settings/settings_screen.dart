@@ -6,8 +6,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../shared/widgets/glass_container.dart';
 
-import 'backup_screen.dart';
+import '../automation/automation_settings_screen.dart';
 
+import 'backup_screen.dart';
 import 'app_info_provider.dart';
 import 'theme_selector.dart';
 
@@ -77,6 +78,7 @@ class SettingsScreen extends ConsumerWidget {
 
                 const SizedBox(height: 28),
 
+                // APPEARANCE
                 _sectionLabel(context, 'APPEARANCE'),
 
                 const SizedBox(height: 12),
@@ -85,6 +87,7 @@ class SettingsScreen extends ConsumerWidget {
 
                 const SizedBox(height: 28),
 
+                // PREFERENCES
                 _sectionLabel(context, 'PREFERENCES'),
 
                 const SizedBox(height: 12),
@@ -128,6 +131,33 @@ class SettingsScreen extends ConsumerWidget {
 
                 const SizedBox(height: 28),
 
+                // AUTOMATION
+                _sectionLabel(context, 'AUTOMATION'),
+
+                const SizedBox(height: 12),
+
+                GlassContainer(
+                  radius: 24,
+                  padding: const EdgeInsets.all(16),
+                  child: _settingTile(
+                    context,
+                    icon: Icons.bolt_rounded,
+                    title: 'Automatic detection',
+                    subtitle: 'Payment detection and permissions',
+                    accent: accent,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AutomationSettingsScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                // DATA & PRIVACY
                 _sectionLabel(context, 'DATA & PRIVACY'),
 
                 const SizedBox(height: 12),
@@ -182,6 +212,15 @@ class SettingsScreen extends ConsumerWidget {
                               'No mandatory account, '
                               'cloud sync or AI API key '
                               'is required.\n\n'
+                              'Automatic payment detection '
+                              'is optional and requires '
+                              'explicit Android notification '
+                              'access. Worth filters for '
+                              'eligible payment applications '
+                              'on your device.\n\n'
+                              'You can disable automatic '
+                              'detection or revoke notification '
+                              'access at any time.\n\n'
                               'Local storage does not mean '
                               'the database is separately '
                               'encrypted. Keep your device '
@@ -211,6 +250,7 @@ class SettingsScreen extends ConsumerWidget {
 
                 const SizedBox(height: 28),
 
+                // ABOUT
                 _sectionLabel(context, 'ABOUT'),
 
                 const SizedBox(height: 12),
@@ -278,6 +318,7 @@ class SettingsScreen extends ConsumerWidget {
 
                 const SizedBox(height: 40),
 
+                // FOOTER
                 Center(
                   child: Column(
                     children: [
